@@ -1,0 +1,15 @@
+# Los Excel no se suben: son los datos originales y cada persona
+# copia el suyo a mano en data/raw/
+*.xlsx
+
+# El dataset generado no se sube porque se puede volver a generar con el codigo.
+# La segunda linea (con !) es una excepcion: guarda el .gitkeep para que
+# la carpeta vacia exista en git.
+data/synthetic/*
+!data/synthetic/.gitkeep
+
+# Archivos temporales que Python crea solo al ejecutar el codigo
+__pycache__/
+
+# Copias de seguridad automaticas de Jupyter
+.ipynb_checkpoints/

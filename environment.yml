@@ -1,0 +1,13 @@
+name: hemonet
+channels:
+  - defaults
+dependencies:
+  - python=3.12
+  - ipykernel
+  - pytest
+  - pytest-cov
+  - pandas
+  - jupyter
+  - openpyxl
+  - numpy
+prefix: C:\Users\LAIDA CARRASCO\miniconda3\envs\hemonet

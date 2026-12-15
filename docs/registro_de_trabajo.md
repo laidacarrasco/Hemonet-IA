@@ -182,9 +182,71 @@ metodología.
   todos los bloques: separar siempre **datos observados**, **decisiones
   metodológicas** e **hipótesis del generador**.
 
-### 10. Pendiente
+### 10. B3: composición por causas (fuente F29)
+
+Qué hace: reparte el total real de hematíes de cada año y provincia (B1, F01)
+entre 10 causas. Resultado: 8 años x 9 provincias x 10 causas = 720 filas.
+
+- **Pesos (hipótesis del generador, dato extrapolado):** composición base de la
+  fuente F29, Taula 12 del estudio epidemiológico de la transfusión en
+  Cataluña 2018-19 (16.614 unidades de hematíes). Son datos de Cataluña: se
+  supone que en Castilla y León el reparto entre causas es parecido.
+  F29 se cerró y auditó en otro hilo (aprobada para B3 con advertencias;
+  pendiente la vía humana de Eneko sobre la página 33).
+
+| Causa | Unidades 2019 | % |
+|---|---|---|
+| Cirugía y otros procedimientos invasivos | 4.645 | 27,96 |
+| Neoplasias sin procedimiento | 4.376 | 26,34 |
+| Digestivo médico | 2.035 | 12,25 |
+| Trauma y causas externas | 1.721 | 10,36 |
+| Sangre no neoplásica | 1.281 | 7,71 |
+| Circulatorio médico | 791 | 4,76 |
+| Infecciosa y respiratoria | 627 | 3,77 |
+| Renal y genitourinaria | 592 | 3,56 |
+| Residual (otros grupos) | 340 | 2,05 |
+| Obstetricia | 206 | 1,24 |
+
+- **Configuración:** los pesos están en `synthetic_dataset/config/b3_composicion.csv`
+  (causa, regla de Taula 12, unidades, fuente y tipo). Si el equipo decide otra
+  composición, se cambia ese fichero, no el código.
+- **Decisiones metodológicas:**
+  - Se usan las unidades (fracción exacta = unidades / 16.614) y no los
+    porcentajes redondeados, para que los pesos sumen exactamente 1.
+  - Reparto por **restos mayores**: se reparte la parte entera y las unidades
+    que faltan van a las causas con mayor parte decimal. Así la suma de las
+    causas es exactamente el total de F01 (B3 no añade ni quita unidades).
+  - B3 lee B1 desde el CSV exportado (`data/processed/F01_Ancla.csv`).
+- **Código:** `synthetic_dataset/src/b3_composicion.py`. Funciones:
+  `leer_composicion`, `comprobar_composicion`, `repartir_con_restos_mayores`,
+  `repartir_por_causas`, `comprobar_reparto` y `generar_composicion`.
+  `python -m synthetic_dataset.src.b3_composicion` guarda
+  `data/processed/b3_composicion_anual.csv` (no se sube, se regenera).
+- **Comprobaciones:** 10 causas sin repetir, unidades enteras no negativas que
+  suman 16.614, fracciones que suman 1; en el reparto, sin negativos y suma de
+  causas = total de F01 en cada año y provincia.
+- **Tests:** `tests/test_b3_composicion.py`, 4 tests (pesos del config, el
+  ejemplo CyL 2024 de la hoja F29_Composicion reproducido exactamente, error si
+  el reparto no cuadra con F01, y datos reales: 720 filas y CyL 2024 = 94.606).
+  En total, 40 tests.
+- **Resultado (ejemplo):** Valladolid 2024 (24.448 uds): cirugía 6.835,
+  neoplasias 6.439, digestivo 2.995, trauma 2.533, sangre no neoplásica 1.885,
+  circulatorio 1.164, infecciosa y respiratoria 923, renal 871, residual 500 y
+  obstetricia 303.
+- **Limitaciones y pendiente:**
+  - Pesos de Cataluña 2018-19 aplicados igual a todas las provincias y años de
+    CyL (2018-2025).
+  - Variante B de F29 (todo lo que tiene procedimiento a cirugía) no se usa
+    todavía: servirá para el análisis de sensibilidad.
+  - Las fuentes de CyL de cada causa (F03, F18, F22, F21, F27, F28...)
+    caracterizan la causa en B4 pero **no suman** unidades: hay que evitar
+    contar dos veces (la hemorragia posparto de F27 está dentro de obstetricia).
+  - Cuando F29 pase al Excel maestro, comprobar que el config coincide con la
+    hoja F29_Composicion.
+
+### 11. Pendiente
 
 - Que B1 lea el CSV exportado (`data/processed/F01_Ancla.csv`) en vez del Excel.
 - Rutas del notebook: siguen siendo relativas (`../../`) y con
   `sys.path.append`; funcionan si se abre desde su carpeta.
-- Revisión de B2 por otra IA.
+- Notebook de B3 (lo escribe Eneko), commit de B3 y revisión por otra IA.

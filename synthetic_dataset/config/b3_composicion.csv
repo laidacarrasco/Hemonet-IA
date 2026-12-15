@@ -1,0 +1,11 @@
+causa,descripcion,regla_taula12,unidades_2019,fuente,tipo
+cirugia_procedimientos,Cirugía y otros procedimientos invasivos (excl. trauma y obstetricia),Todas las unidades CON procedimiento salvo grupos 15 y 19 (con la corrección del grupo 3: 199 -> 200),4645,F29 Taula 12 (Cataluña 2018-19),extrapolado
+neoplasias,Neoplasias sin procedimiento (incl. hemato-oncología y SMD),Grupo 2 SIN procedimiento,4376,F29 Taula 12 (Cataluña 2018-19),extrapolado
+sangre_no_neoplasica,Enfermedades de la sangre no neoplásicas,Grupo 3 SIN procedimiento,1281,F29 Taula 12 (Cataluña 2018-19),extrapolado
+digestivo,Digestivo médico (incl. hemorragia gastrointestinal),Grupo 11 SIN procedimiento,2035,F29 Taula 12 (Cataluña 2018-19),extrapolado
+circulatorio,Circulatorio médico (incl. insuficiencia cardíaca),Grupo 9 SIN procedimiento,791,F29 Taula 12 (Cataluña 2018-19),extrapolado
+infecciosa_respiratoria,Infecciosa y respiratoria,Grupos 1 y 10 SIN procedimiento,627,F29 Taula 12 (Cataluña 2018-19),extrapolado
+renal_genitourinaria,Renal y genitourinaria (incl. insuficiencia renal crónica),Grupo 14 SIN procedimiento,592,F29 Taula 12 (Cataluña 2018-19),extrapolado
+trauma,Lesiones trauma y causas externas,Grupo 19 TOTAL (con y sin procedimiento),1721,F29 Taula 12 (Cataluña 2018-19),extrapolado
+obstetricia,Obstetricia (embarazo parto y puerperio),Grupo 15 TOTAL,206,F29 Taula 12 (Cataluña 2018-19),extrapolado
+residual,Otros grupos diagnósticos no modelados por separado,Grupos 4 5 6 7 8 12 13 16 17 18 y 20 SIN procedimiento,340,F29 Taula 12 (Cataluña 2018-19),extrapolado

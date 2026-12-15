@@ -22,7 +22,7 @@ RUTA_EXCEL = CARPETA_RAIZ / "data" / "raw" / "HemoNet_comprobacion_fuentes.xlsx"
 CARPETA_SALIDA = CARPETA_RAIZ / "data" / "processed"
 
 # Hojas que usa el generador. Se irán añadiendo al empezar cada bloque.
-HOJAS_A_EXPORTAR = ["F01_Ancla"]
+HOJAS_A_EXPORTAR = ["F01_Ancla", "F11_Datos", "F03_CyL_anual"]
 
 COLUMNAS_MANIFEST = ["fecha", "excel_origen", "sha256_excel", "hoja", "csv_generado", "filas"]
 

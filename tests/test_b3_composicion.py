@@ -30,9 +30,36 @@ def test_la_composicion_del_config_es_correcta():
 def test_restos_mayores_reproduce_el_ejemplo_de_f29():
     # Ejemplo de la hoja F29_Composicion: CyL 2024 = 94.606 unidades.
     composicion = leer_composicion()
-    reparto = repartir_con_restos_mayores(94606, composicion["fraccion"].tolist())
+    reparto = repartir_con_restos_mayores(94606, composicion["unidades_2019"].tolist())
     assert sum(reparto) == 94606
     assert reparto == [26450, 24919, 7295, 11588, 4504, 3570, 3371, 9800, 1173, 1936]
+
+
+def test_restos_mayores_empate_exacto_no_depende_de_decimales():
+    # Con 426 unidades, circulatorio (791) y obstetricia (206) tienen el mismo
+    # resto exacto (4686/16614). El empate se da a la causa que va antes.
+    composicion = leer_composicion()
+    reparto = dict(zip(
+        composicion["causa"],
+        repartir_con_restos_mayores(426, composicion["unidades_2019"].tolist()),
+    ))
+    assert sum(reparto.values()) == 426
+    assert reparto["circulatorio"] == 21
+    assert reparto["obstetricia"] == 5
+
+
+def test_causa_vacia_o_mal_escrita_falla():
+    composicion = leer_composicion()
+    mal_escrita = composicion.copy()
+    mal_escrita.loc[1, "causa"] = "neoplassias"
+    with pytest.raises(ValueError, match="lista prevista"):
+        comprobar_composicion(mal_escrita)
+
+    hematies = pd.DataFrame({"anio": [2024], "provincia": ["Ávila"], "unidades": [1000]})
+    reparto = repartir_por_causas(hematies, composicion)
+    reparto.loc[0, "causa"] = ""
+    with pytest.raises(ValueError, match="lista prevista"):
+        comprobar_reparto(reparto, hematies)
 
 
 def test_comprobar_reparto_falla_si_no_cuadra_con_f01():

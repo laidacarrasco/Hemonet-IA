@@ -33,7 +33,21 @@ RUTA_F01 = CARPETA_RAIZ / "data" / "processed" / "F01_Ancla.csv"
 RUTA_SALIDA = CARPETA_RAIZ / "data" / "processed" / "b3_composicion_anual.csv"
 ANIOS_F01 = list(range(2018, 2026))
 
-NUMERO_CAUSAS = 10
+# Las 10 causas, en el orden del config. Si el CSV trae otra (vacía o mal
+# escrita, como "neoplassias"), B4 no la encontraría al cruzar y perdería sangre.
+CAUSAS = (
+    "cirugia_procedimientos",
+    "neoplasias",
+    "sangre_no_neoplasica",
+    "digestivo",
+    "circulatorio",
+    "infecciosa_respiratoria",
+    "renal_genitourinaria",
+    "trauma",
+    "obstetricia",
+    "residual",
+)
+NUMERO_CAUSAS = len(CAUSAS)
 # Total de unidades de hematíes de Taula 12 (Cataluña 2019), para comprobar.
 TOTAL_TAULA12 = 16614
 
@@ -55,13 +69,19 @@ def comprobar_composicion(composicion):
     """Comprueba que la composición tiene sentido.
 
     Devuelve: True si todo está bien. Si algo falla, lanza un ValueError.
-    Comprueba: 10 causas sin repetir, unidades enteras y no negativas, que
-    suman las 16.614 de Taula 12, y fracciones que suman 1.
+    Comprueba: que están exactamente las 10 causas previstas (CAUSAS), sin
+    repetir, unidades enteras y no negativas, que suman las 16.614 de
+    Taula 12, y fracciones que suman 1.
     """
     if composicion["causa"].duplicated().any():
         raise ValueError("Hay causas repetidas en la composición.")
     if len(composicion) != NUMERO_CAUSAS:
         raise ValueError(f"Hay {len(composicion)} causas y debería haber {NUMERO_CAUSAS}.")
+    causas_raras = set(composicion["causa"]) - set(CAUSAS)
+    if causas_raras:
+        raise ValueError(
+            f"Causas que no están en la lista prevista: {sorted(causas_raras, key=str)}"
+        )
 
     unidades = composicion["unidades_2019"]
     if not pd.api.types.is_integer_dtype(unidades):
@@ -81,26 +101,39 @@ def comprobar_composicion(composicion):
     return True
 
 
-def repartir_con_restos_mayores(total, fracciones):
+def repartir_con_restos_mayores(total, pesos):
     """Reparte un total entero entre causas sin perder ni inventar unidades.
 
-    Recibe: el total (por ejemplo 24448) y la lista de fracciones (suman 1).
+    Recibe: el total (por ejemplo 24448) y los pesos de cada causa como
+    números ENTEROS (las unidades de Taula 12: 4645, 4376...).
     Devuelve: una lista de enteros que suma exactamente el total.
 
     Cómo funciona (método de los restos mayores):
-    1. Multiplicamos el total por cada fracción: 24448 x 0,2796 = 6835,26...
+    1. Cada causa recibe total x peso / suma de pesos:
+       24448 x 4645 / 16614 = 6835,257...
     2. Nos quedamos con la parte entera de cada causa (6835).
     3. Lo que falta para llegar al total se da, de una en una, a las causas
        con la parte decimal más grande (0,6 antes que 0,2).
     Si redondeáramos cada causa por separado, la suma podría salir 24447 o
     24449, y el total ya no sería el de F01.
+
+    Se calcula con enteros (divmod) y no con decimales: así dos restos que son
+    matemáticamente iguales no se desempatan por un error de coma flotante.
+    Los empates se resuelven por el orden de las causas en el config.
     """
-    exactos = [total * fraccion for fraccion in fracciones]
-    enteros = [int(valor) for valor in exactos]
+    pesos = [int(peso) for peso in pesos]
+    suma_pesos = sum(pesos)
+    if suma_pesos <= 0 or any(peso < 0 for peso in pesos):
+        raise ValueError("Los pesos deben ser enteros no negativos con suma mayor que 0.")
+
+    # divmod da la parte entera y el resto exacto de total x peso / suma_pesos.
+    partes = [divmod(total * peso, suma_pesos) for peso in pesos]
+    enteros = [cociente for cociente, _ in partes]
+    restos = [resto for _, resto in partes]
     faltan = total - sum(enteros)
 
-    # Posiciones ordenadas de mayor a menor parte decimal.
-    restos = [valor - entero for valor, entero in zip(exactos, enteros)]
+    # De mayor a menor resto; sorted es estable, así que en un empate va
+    # primero la causa que aparece antes en el config.
     orden = sorted(range(len(restos)), key=lambda i: restos[i], reverse=True)
     for posicion in orden[:faltan]:
         enteros[posicion] += 1
@@ -117,7 +150,7 @@ def repartir_por_causas(hematies, composicion):
     filas = []
     for _, fila in hematies.iterrows():
         total = int(fila["unidades"])
-        reparto = repartir_con_restos_mayores(total, composicion["fraccion"].tolist())
+        reparto = repartir_con_restos_mayores(total, composicion["unidades_2019"].tolist())
         for causa, unidades in zip(composicion["causa"], reparto):
             filas.append({
                 "anio": int(fila["anio"]),
@@ -132,9 +165,22 @@ def comprobar_reparto(reparto, hematies):
     """Comprueba que el reparto conserva el total de F01.
 
     Devuelve: True si todo está bien. Si algo falla, lanza un ValueError.
-    Comprueba: que no hay unidades negativas y que, para cada año y
-    provincia, la suma de las causas es exactamente el total de B1.
+    Comprueba: que solo aparecen las 10 causas previstas, que hay una sola
+    fila por año, provincia y causa, que cada año y provincia tiene las 10,
+    que no hay unidades negativas y que, para cada año y provincia, la suma
+    de las causas es exactamente el total de B1.
     """
+    causas_raras = set(reparto["causa"]) - set(CAUSAS)
+    if causas_raras:
+        raise ValueError(
+            f"Causas que no están en la lista prevista: {sorted(causas_raras, key=str)}"
+        )
+    if reparto.duplicated(subset=["anio", "provincia", "causa"]).any():
+        raise ValueError("Hay filas repetidas de año, provincia y causa en el reparto.")
+    causas_por_grupo = reparto.groupby(["anio", "provincia"])["causa"].nunique()
+    if (causas_por_grupo != NUMERO_CAUSAS).any():
+        raise ValueError(f"Algún año y provincia no tiene las {NUMERO_CAUSAS} causas.")
+
     if (reparto["unidades"] < 0).any():
         raise ValueError("Hay unidades negativas en el reparto.")
 

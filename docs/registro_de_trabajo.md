@@ -243,13 +243,30 @@ entre 10 causas. Resultado: 8 años x 9 provincias x 10 causas = 720 filas.
     contar dos veces (la hemorragia posparto de F27 está dentro de obstetricia).
   - Cuando F29 pase al Excel maestro, comprobar que el config coincide con la
     hoja F29_Composicion.
+- **Auditoría de otra IA (PASS con advertencias), corregido:**
+  - P1: una causa vacía o mal escrita («neoplassias») pasaba las
+    comprobaciones y B4 la perdería al cruzar. Ahora hay una lista fija
+    `CAUSAS` y se exige exactamente esas 10; en el reparto, además, una sola
+    fila por año, provincia y causa y las 10 causas en cada año y provincia.
+  - P2: los empates de restos se rompían por la coma flotante (con 426
+    unidades, circulatorio y obstetricia tienen el mismo resto exacto).
+    `repartir_con_restos_mayores` recibe ahora las unidades enteras y calcula
+    con `divmod`; en un empate gana la causa que va antes en el config. Los 72
+    repartos reales no cambian.
+  - P3: el notebook se había guardado sin las explicaciones. Se han vuelto a
+    poner y se han añadido: regla de clasificación, corrección inferida del
+    grupo 3 (199 → 200), que las cantidades por causa son sintéticas y por qué
+    se calcula con enteros.
+  - P4: el ejemplo del docstring (24448 x 0,2796) no daba 6835,26; ahora es
+    24448 x 4645 / 16614.
+  - 2 tests nuevos (empate exacto y causa mal escrita): 42 en total.
 
 ### 11. Pendiente
 
 - Que B1 lea el CSV exportado (`data/processed/F01_Ancla.csv`) en vez del Excel.
 - Rutas del notebook: siguen siendo relativas (`../../`) y con
   `sys.path.append`; funcionan si se abre desde su carpeta.
-- B3: Eneko ejecuta el notebook (Run All) y se pasa a otra IA para revisión.
+- B3: Eneko ejecuta el notebook (Run All) tras las correcciones de la auditoría.
 - Cuando F29 entre en el Excel maestro (hoja `F29_Composicion`), comprobar que
   `config/b3_composicion.csv` coincide con ella.
 - Variante B de la composición, para el análisis de sensibilidad.

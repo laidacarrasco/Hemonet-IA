@@ -249,4 +249,8 @@ entre 10 causas. Resultado: 8 años x 9 provincias x 10 causas = 720 filas.
 - Que B1 lea el CSV exportado (`data/processed/F01_Ancla.csv`) en vez del Excel.
 - Rutas del notebook: siguen siendo relativas (`../../`) y con
   `sys.path.append`; funcionan si se abre desde su carpeta.
-- Notebook de B3 (lo escribe Eneko), commit de B3 y revisión por otra IA.
+- B3: Eneko ejecuta el notebook (Run All) y se pasa a otra IA para revisión.
+- Cuando F29 entre en el Excel maestro (hoja `F29_Composicion`), comprobar que
+  `config/b3_composicion.csv` coincide con ella.
+- Variante B de la composición, para el análisis de sensibilidad.
+- Siguiente bloque: B4 (patrones temporales por causa).

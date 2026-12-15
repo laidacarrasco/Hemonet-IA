@@ -20,6 +20,7 @@ from synthetic_dataset.src.b2_calendario import (
     crear_calendario,
     generar_calendario,
     marcar_festivos,
+    preparar_festivos,
 )
 
 CARPETA_PROCESADOS = Path(__file__).parent.parent / "data" / "processed"
@@ -63,6 +64,29 @@ def test_marca_bien_fin_de_semana_festivos_y_laborables():
     assert not dia("2024-05-13", "Valladolid")["laborable_con_locales"]
     # En Burgos el 13 de mayo es un día normal.
     assert dia("2024-05-13", "Burgos")["laborable_con_locales"]
+
+
+def test_comprobar_calendario_falla_si_un_dia_se_repite():
+    calendario = crear_calendario([2024])
+    # Cambiamos el 2 de enero de Burgos por el 1 de enero: siguen siendo 366
+    # filas en Burgos, pero el 1 de enero sale dos veces y falta el 2.
+    es_2_enero_burgos = (calendario["fecha"] == "2024-01-02") & (calendario["provincia"] == "Burgos")
+    calendario.loc[es_2_enero_burgos, "fecha"] = pd.Timestamp("2024-01-01")
+    with pytest.raises(ValueError, match="repetidos"):
+        comprobar_calendario(calendario, [2024])
+
+
+def test_preparar_festivos_quita_la_hora():
+    tabla = pd.DataFrame({
+        "Año": [2024],
+        "Fecha de disfrute (día inhábil)": ["2024-05-13 12:00"],
+        "Ámbito": [AMBITO_LOCAL],
+        "Provincia": ["Valladolid"],
+    })
+    festivos = preparar_festivos(tabla)
+    # Con la hora quitada, el festivo coincide con el día del calendario.
+    calendario = marcar_festivos(crear_calendario([2024]), festivos)
+    assert calendario["festivo_local"].sum() == 1
 
 
 def test_comprobar_festivos_falla_si_faltan_festivos():

@@ -160,6 +160,19 @@ metodología.
   otros que F11 no recoge.
 - **Pendiente de B2 (se decide en B4):** si se usan los festivos locales, en
   qué causas, y qué hacer con los días puente.
+- **Revisión de otra IA:** 34/34 tests y las 26.298 filas correctas una a una
+  frente a F11. Encontró dos fallos de validación, ya corregidos (36 tests):
+  - `comprobar_calendario` solo contaba días: un día repetido y otro ausente
+    pasaban. Ahora también rechaza fecha + provincia repetidas y fechas que no
+    son de su año.
+  - Un festivo con hora (por ejemplo, 12:00) no coincidía con el día del
+    calendario y se perdía sin avisar. Ahora `preparar_festivos` quita la hora
+    (`dt.normalize()`).
+- **Para B4:** en F11, el 2 de mayo de 2022 en Ávila es a la vez festivo
+  autonómico y local. Para saber si un día no se trabaja contando los locales,
+  usar `~laborable_con_locales` y no sumar los dos efectos. Aplicar las fiestas
+  de la capital a toda la provincia es una hipótesis del modelo y hay que
+  documentarla.
 
 ### 10. Pendiente
 

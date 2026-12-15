@@ -59,7 +59,10 @@ def preparar_festivos(tabla):
     festivos["provincia"] = festivos["provincia"].apply(limpiar_texto)
 
     # En el CSV la fecha llega como texto ("2024-12-09"): la pasamos a fecha.
-    festivos["fecha"] = pd.to_datetime(festivos["fecha"])
+    # normalize() quita la hora: si una fecha llegara como "2024-12-09 12:00",
+    # no coincidiría con el día del calendario (que es a las 00:00) y ese
+    # festivo se perdería sin avisar.
+    festivos["fecha"] = pd.to_datetime(festivos["fecha"]).dt.normalize()
     festivos["anio"] = festivos["anio"].astype(int)
     return festivos
 
@@ -161,7 +164,19 @@ def comprobar_calendario(calendario, anios_esperados):
 
     Recibe: el calendario de marcar_festivos y la lista de años.
     Devuelve: True si todo está bien. Si algo falla, lanza un ValueError.
+    Comprueba: que no hay días repetidos en una provincia, que cada fecha es
+    de su año y que cada provincia tiene 365 o 366 días cada año. Las tres
+    juntas aseguran que están todos los días y ninguno dos veces.
     """
+    # Contar días no basta: un día repetido y otro que falta darían 365 igual.
+    repetidos = calendario.duplicated(subset=["fecha", "provincia"])
+    if repetidos.sum() > 0:
+        raise ValueError(f"Hay {repetidos.sum()} días repetidos (misma fecha y provincia).")
+
+    fuera_de_su_anio = calendario["fecha"].dt.year != calendario["anio"]
+    if fuera_de_su_anio.sum() > 0:
+        raise ValueError(f"Hay {fuera_de_su_anio.sum()} filas con una fecha que no es de su año.")
+
     for anio in anios_esperados:
         # El 31 de diciembre es el día 366 en un año bisiesto y el 365 si no.
         dias_del_anio = pd.Timestamp(anio, 12, 31).dayofyear

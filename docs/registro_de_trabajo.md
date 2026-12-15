@@ -118,12 +118,73 @@ Decisiones tomadas (y por qué):
   `1e491bf331a5eedddd5e63a9c603568ed06a76e51806c1ac55afd7f1413f9b5f`
   (apuntada en `data/processed/manifest.csv`).
 
-### 8. Pendiente
+### 8. Commit de cierre de B1
 
-- **Hacer commit** de todo lo anterior (no se ha hecho ningún commit hoy).
-  Al hacer el primer commit con `.gitattributes`, git puede mostrar muchos
-  ficheros cambiados por los saltos de línea: es normal, solo pasa una vez.
+- Commit `87bd714` en la rama `laida`: «B1 cerrado: validaciones, tests,
+  exportador con huella y registro».
+
+### 9. B2: calendario y festivos (fuente F11)
+
+Qué hace: crea una fila por día y provincia (2018-2025: 2.922 días x 9 =
+26.298 filas) y marca fin de semana, festivo autonómico, festivo local de la
+capital, `laborable` y `laborable_con_locales`. Sigue el apartado B2 de la
+metodología.
+
+- **Entradas:** hojas `F11_Datos` (festivos, fecha de disfrute) y
+  `F03_CyL_anual` (días hábiles, solo para comprobar). Se añadieron al
+  exportador, así que B2 lee los CSV de `data/processed/`, no el Excel.
+- **Código:** `synthetic_dataset/src/b2_calendario.py`. Funciones:
+  `preparar_festivos`, `crear_calendario`, `marcar_festivos`,
+  `comprobar_festivos`, `comprobar_calendario`, `contar_dias_habiles`,
+  `comprobar_dias_habiles_con_f03` y `generar_calendario` (hace todo).
+  `python -m synthetic_dataset.src.b2_calendario` guarda
+  `data/processed/b2_calendario.csv` (no se sube a git, se regenera).
+- **Decisión:** se usa la fecha de disfrute. Si un festivo cae en domingo y se
+  pasa al lunes, el día sin actividad es el lunes (Inmaculada 2024: lunes 9).
+- **Comprobaciones automáticas:** 366 días en años bisiestos y 365 en el resto,
+  para cada provincia; 12 festivos autonómicos distintos al año; 2 festivos
+  locales por capital y año; cada festivo en su año; días hábiles iguales a los
+  de F03 en 2018-2024 (coherencia entre bloques, no validación independiente:
+  F03 también toma sus días hábiles de F11).
+- **Resultados:** días hábiles 2018-2025: 251, 250, 251, 251, 250, 248, 252 y
+  251. Coinciden con F03 en todos los años que tiene (2018-2024). En 2024, los
+  laborables por mes son 22, 21, 19, 21, 22, 20, 23, 21, 21, 23, 20 y 19, como
+  en la metodología.
+- **Tests:** `tests/test_b2_calendario.py`, 4 tests (366/365 días, marcado de
+  fin de semana y festivos, error si faltan festivos, y datos reales: 252 días
+  hábiles en 2024, cuadre con F03, Inmaculada el 9 de diciembre y 25 de julio
+  laborable). En total el repositorio tiene 34 tests.
+- **Notebook:** `egutegi_jaiak.ipynb`. Eneko escribió y ejecutó el código; antes de cada celda hay una
+  explicación de qué hace, cómo funciona y para qué lo queremos en HemoNet.
+- **Limitación:** los festivos locales son los de la capital; los hospitales de
+  fuera de la capital (Ponferrada, Miranda, Aranda, Medina del Campo) tienen
+  otros que F11 no recoge.
+- **Pendiente de B2 (se decide en B4):** si se usan los festivos locales, en
+  qué causas, y qué hacer con los días puente.
+- **Revisión de otra IA:** 34/34 tests y las 26.298 filas correctas una a una
+  frente a F11. Encontró dos fallos de validación, ya corregidos (36 tests):
+  - `comprobar_calendario` solo contaba días: un día repetido y otro ausente
+    pasaban. Ahora también rechaza fecha + provincia repetidas y fechas que no
+    son de su año.
+  - Un festivo con hora (por ejemplo, 12:00) no coincidía con el día del
+    calendario y se perdía sin avisar. Ahora `preparar_festivos` quita la hora
+    (`dt.normalize()`).
+- **Para B4:** en F11, el 2 de mayo de 2022 en Ávila es a la vez festivo
+  autonómico y local. Para saber si un día no se trabaja contando los locales,
+  usar `~laborable_con_locales` y no sumar los dos efectos. Aplicar las fiestas
+  de la capital a toda la provincia es una hipótesis del modelo y hay que
+  documentarla.
+- **Revisión del notebook (otra IA):** las explicaciones presentaban como hechos
+  cosas que son hipótesis de B4 (cirugía programada solo en laborables, más
+  trauma en festivos, menos sangre con menos laborables), decían que los 12
+  festivos son los nacionales más el 23 de abril (en 2023 fue Santiago, 25 de
+  julio) y llamaban «dos vías» a la comparación con F03. Corregido. Regla para
+  todos los bloques: separar siempre **datos observados**, **decisiones
+  metodológicas** e **hipótesis del generador**.
+
+### 10. Pendiente
+
 - Que B1 lea el CSV exportado (`data/processed/F01_Ancla.csv`) en vez del Excel.
 - Rutas del notebook: siguen siendo relativas (`../../`) y con
   `sys.path.append`; funcionan si se abre desde su carpeta.
-- Empezar **B2** según la metodología.
+- Revisión de B2 por otra IA.

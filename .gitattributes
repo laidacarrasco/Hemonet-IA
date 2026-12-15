@@ -1,0 +1,4 @@
+# Windows guarda los saltos de línea como CRLF y Linux/Mac como LF.
+# Con esto git los guarda siempre igual dentro del repositorio y no marca
+# como cambiados ficheros en los que solo cambian los saltos de línea.
+* text=auto

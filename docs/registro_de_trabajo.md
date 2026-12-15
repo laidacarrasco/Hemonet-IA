@@ -1,0 +1,129 @@
+# Registro de trabajo: generador del dataset sintético (HemoNet)
+
+Este documento apunta, por fechas, qué se ha hecho en el repositorio, por qué
+y qué queda pendiente. Se actualiza en cada sesión: no se crean versiones nuevas.
+
+Solo se usan datos de Castilla y León.
+
+---
+
+## 15 de diciembre de 2026
+
+### 1. Punto de partida
+
+- Laida dejó el repositorio con esta estructura: un **notebook** por bloque
+  para explorar, un **archivo de Python en `src/`** con las funciones finales y
+  **tests con pytest**. B1 estaba hecho; B2 a B8, pendientes.
+- Valoración: la estructura es buena y se mantiene. El notebook explora, `src/`
+  es la versión oficial y los tests avisan si algo se rompe.
+- Una auditoría externa (otra IA) revisó el repo y encontró 19 puntos. Los más
+  importantes: B1 aceptaba datos malos sin avisar.
+
+### 2. Arreglos en B1 (`synthetic_dataset/src/b1_consumo_anual.py`)
+
+Cada arreglo se hizo así: primero un test que demuestra el fallo (sale en
+rojo), luego el arreglo y después el test en verde. Cada cambio importante se
+pasó a otra IA para que lo revisara.
+
+| # | Fallo que había | Arreglo |
+|---|---|---|
+| 1 | Una fila duplicada (mismo año y provincia) pasaba | `comprobar_hematies` rechaza duplicados de año + provincia |
+| 2 | Si faltaba un año entero, pasaba | Parámetro opcional `anios_esperados`: avisa si faltan o sobran años |
+| 3 | «Madrid» en lugar de «Ávila» pasaba (solo se contaban 9 provincias) | Lista `PROVINCIAS_CYL` con las 9 oficiales; cualquier otra da error |
+| 3b | «Ávila » (con espacio) o una tilde guardada de otra forma contaba como provincia distinta | `limpiar_texto` (quita espacios y normaliza tildes, NFC) en provincia y en componente |
+| 3c | «Hematíes » con espacio hacía perder un año entero sin avisar | Componente se limpia antes de filtrar los hematíes |
+| 4 | Unidades con decimales (1000.5) o infinitas pasaban | Las unidades deben ser enteras y finitas |
+| 4b | Unidades como texto daban un error raro; True/False pasaban | La columna unidades debe ser numérica y no booleana |
+| 5 | `astype(int)` convertía el año 2023.5 en 2023 sin avisar | `preparar_hematies` comprueba que el año es entero antes de convertir |
+
+Orden de las comprobaciones en `comprobar_hematies`: vacíos, tipo numérico,
+negativos, enteros y finitos, duplicados, provincias de CyL, 9 provincias en
+total, 9 provincias por año y años esperados.
+
+Decisiones tomadas (y por qué):
+
+- **Se mantiene el conteo total de 9 provincias**, aunque casi siempre sobra,
+  porque es lo que hace fallar a una tabla vacía.
+- **«ÁVILA» y «Avila» se rechazan**: la limpieza solo arregla espacios y la
+  forma de guardar tildes; el nombre tiene que ser el oficial de F01.
+- **No se limitan valores enormes (1e20)**: en F01 una provincia tiene como
+  mucho unas 25.000 unidades al año. Tampoco se miran números complejos: un
+  Excel no los produce.
+- **Las unidades se pasarán a entero más adelante**, en el script que una los
+  bloques, después de validar.
+- **Cuando el generador llame a B1**, siempre con
+  `anios_esperados=range(2018, 2026)`.
+
+### 3. Tests (`tests/`)
+
+- Se añadió un test por cada fallo arreglado, más los que pidió la auditoría.
+- Los datos de prueba (`tests/fixtures/consumo_anual_ficticio.csv`) son
+  inventados y ahora incluyen hematíes, **plaquetas** y plasma.
+- `test_preparar_se_queda_solo_con_hematies` compara la tabla entera fila a
+  fila, en vez de solo contar filas.
+- `test_leer_hoja_ancla_con_un_excel_ficticio` crea un Excel temporal para
+  probar la lectura sin necesitar el Excel maestro.
+- El test con el Excel real comprueba las cifras de referencia: CyL 2024 =
+  94.606, CyL 2025 = 92.521 y Valladolid 2024 = 24.448 unidades.
+- Resultado esperado: **30 tests superados** (29 si falta el Excel real, porque
+  ese test se salta).
+- Decisión: **no hacer más tests de B1**. En los próximos bloques, solo 1 o 2
+  tests básicos por bloque.
+
+### 4. Exportación del Excel con huella (`synthetic_dataset/src/exportar_maestro.py`)
+
+- Nuevo script: `python -m synthetic_dataset.src.exportar_maestro`.
+- Guarda cada hoja que usa el generador (de momento `F01_Ancla`) como CSV en
+  `data/processed/` y añade una línea a `data/processed/manifest.csv` con la
+  fecha, el Excel de origen y su **huella SHA-256**.
+- Motivo: la auditoría vio dos Excel maestros con huellas distintas. Con el
+  manifest siempre se sabe qué versión se usó.
+- Tiene 1 test (`tests/test_exportar_maestro.py`).
+
+### 5. Limpieza del repositorio
+
+- `environment.yml`: quitada la línea `prefix:` con la ruta del ordenador de
+  Laida, para que el entorno funcione en cualquier ordenador.
+- `.gitignore`: ordenado y completado (`.pytest_cache/`, `.coverage`,
+  `htmlcov/`, `.env`, temporales de Excel, `data/processed/` salvo el manifest).
+  Ahora solo se excluyen los Excel de `data/raw/`.
+- `.gitattributes` nuevo: evita que git marque como cambiados ficheros en los
+  que solo cambian los saltos de línea de Windows.
+- `egutegi_jaiak.ipynb` estaba vacío (0 bytes, no se podía abrir): ahora es un
+  notebook válido preparado para B2.
+- Notebook de B1: nueva sección «Origen de los datos» (fuente F01, públicos +
+  privados, hoja del Excel maestro, huella y diferencia entre consumo observado
+  y demanda sintética).
+- `README.md`: ampliado con la exportación, las carpetas y las limitaciones.
+
+### 6. Auditoría final (otra IA)
+
+- Resultado: **30/30 tests superados**, sin avisos (`pytest -W error`).
+  Cobertura: 99 % en B1, 95 % en el exportador y 97 % en total. El notebook de
+  B1 se ejecuta entero y su comprobación final (`equals`) da True. El exportador
+  probado con el Excel real da 220 filas y los mismos hematíes que desde el Excel.
+- Fallos reales que encontró, ya corregidos:
+  - El notebook de B1 llamaba a `comprobar_hematies` sin `anios_esperados`, así
+    que no habría avisado si faltaba un año entero. Ahora pasa
+    `range(2018, 2026)`.
+  - Los dos notebooks tenían una celda sin `id` (lo exige el formato de
+    notebook 4.5). Añadidos.
+- Veredicto: **B1 cerrado.** No se añaden más comprobaciones ni tests.
+
+### 7. Exportación con el Excel real
+
+- Ejecutado el exportador: `F01_Ancla` exportada con 220 filas (216 de datos,
+  1 vacía y 3 notas).
+- Huella SHA-256 del Excel maestro usado:
+  `1e491bf331a5eedddd5e63a9c603568ed06a76e51806c1ac55afd7f1413f9b5f`
+  (apuntada en `data/processed/manifest.csv`).
+
+### 8. Pendiente
+
+- **Hacer commit** de todo lo anterior (no se ha hecho ningún commit hoy).
+  Al hacer el primer commit con `.gitattributes`, git puede mostrar muchos
+  ficheros cambiados por los saltos de línea: es normal, solo pasa una vez.
+- Que B1 lea el CSV exportado (`data/processed/F01_Ancla.csv`) en vez del Excel.
+- Rutas del notebook: siguen siendo relativas (`../../`) y con
+  `sys.path.append`; funcionan si se abre desde su carpeta.
+- Empezar **B2** según la metodología.

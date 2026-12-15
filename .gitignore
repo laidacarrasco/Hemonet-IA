@@ -1,15 +1,28 @@
-# Los Excel no se suben: son los datos originales y cada persona
-# copia el suyo a mano en data/raw/
-*.xlsx
+# Los Excel originales no se suben: cada persona copia el suyo a mano en data/raw/
+data/raw/*.xlsx
 
-# El dataset generado no se sube porque se puede volver a generar con el codigo.
-# La segunda linea (con !) es una excepcion: guarda el .gitkeep para que
-# la carpeta vacia exista en git.
+# Archivos temporales de Excel (se crean mientras el Excel está abierto)
+~$*.xlsx
+
+# Lo que se puede volver a generar con el código no se sube.
+# Las líneas con ! son excepciones: guardan el .gitkeep (para que la carpeta
+# exista en git) y el manifest.csv (para saber qué versión del Excel se usó).
+data/processed/*
+!data/processed/.gitkeep
+!data/processed/manifest.csv
 data/synthetic/*
 !data/synthetic/.gitkeep
 
-# Archivos temporales que Python crea solo al ejecutar el codigo
+# Archivos temporales que Python crea solo al ejecutar el código
 __pycache__/
 
-# Copias de seguridad automaticas de Jupyter
+# Copias de seguridad automáticas de Jupyter
 .ipynb_checkpoints/
+
+# Archivos temporales de pytest y de la cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Claves y contraseñas: nunca se suben
+.env

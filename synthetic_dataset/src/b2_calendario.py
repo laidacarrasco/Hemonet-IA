@@ -2,9 +2,10 @@
 
 Crea una fila por día y provincia (366 x 9 = 3.294 filas en 2024) y marca en
 cada una si es fin de semana, festivo autonómico, festivo local de la capital y
-laborable. Los patrones de B4 dependen de este calendario: la cirugía
-programada solo existe en días laborables, el trauma sube en fines de semana y
-festivos, etc.
+laborable. B4 usará este calendario para aplicar sus hipótesis de
+modelización (por ejemplo, que la cirugía programada se concentra en días
+laborables). B2 no fija ninguna hipótesis: solo dice qué tipo de día es cada
+fecha.
 
 Decisión: se usa la fecha de DISFRUTE. Si un festivo cae en domingo y la Junta
 lo pasa al lunes, el día sin actividad programada es el lunes.
@@ -207,8 +208,9 @@ def comprobar_dias_habiles_con_f03(dias_habiles, tabla_f03):
 
     Recibe: la serie de contar_dias_habiles y la hoja F03_CyL_anual.
     Devuelve: True si coinciden en todos los años que tiene F03 (2018-2024).
-    Es una comprobación cruzada entre fuentes: si no cuadra, algún festivo
-    está mal o falta.
+    Ojo: no es una validación independiente, porque F03 también calcula sus
+    días hábiles con F11. Garantiza que B2 y F03 usan el mismo calendario
+    laboral y evita inconsistencias entre bloques.
     """
     for _, fila in tabla_f03.iterrows():
         anio = int(fila["Año"])

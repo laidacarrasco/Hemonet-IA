@@ -144,7 +144,8 @@ metodología.
 - **Comprobaciones automáticas:** 366 días en años bisiestos y 365 en el resto,
   para cada provincia; 12 festivos autonómicos distintos al año; 2 festivos
   locales por capital y año; cada festivo en su año; días hábiles iguales a los
-  de F03 en 2018-2024.
+  de F03 en 2018-2024 (coherencia entre bloques, no validación independiente:
+  F03 también toma sus días hábiles de F11).
 - **Resultados:** días hábiles 2018-2025: 251, 250, 251, 251, 250, 248, 252 y
   251. Coinciden con F03 en todos los años que tiene (2018-2024). En 2024, los
   laborables por mes son 22, 21, 19, 21, 22, 20, 23, 21, 21, 23, 20 y 19, como
@@ -173,6 +174,13 @@ metodología.
   usar `~laborable_con_locales` y no sumar los dos efectos. Aplicar las fiestas
   de la capital a toda la provincia es una hipótesis del modelo y hay que
   documentarla.
+- **Revisión del notebook (otra IA):** las explicaciones presentaban como hechos
+  cosas que son hipótesis de B4 (cirugía programada solo en laborables, más
+  trauma en festivos, menos sangre con menos laborables), decían que los 12
+  festivos son los nacionales más el 23 de abril (en 2023 fue Santiago, 25 de
+  julio) y llamaban «dos vías» a la comparación con F03. Corregido. Regla para
+  todos los bloques: separar siempre **datos observados**, **decisiones
+  metodológicas** e **hipótesis del generador**.
 
 ### 10. Pendiente
 

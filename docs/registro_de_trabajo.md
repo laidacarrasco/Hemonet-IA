@@ -260,14 +260,29 @@ entre 10 causas. Resultado: 8 años x 9 provincias x 10 causas = 720 filas.
   - P4: el ejemplo del docstring (24448 x 0,2796) no daba 6835,26; ahora es
     24448 x 4645 / 16614.
   - 2 tests nuevos (empate exacto y causa mal escrita): 42 en total.
+- **Cierre de B3 (16-dic):** el notebook volvió a guardarse desde una pestaña
+  antigua de Jupyter (8 celdas, sin explicaciones). Se restauró la versión de
+  git (16 celdas) y se ejecutó entera: composición True, Valladolid 2024 suma
+  24.448, reparto True con (720, 4) y CyL 2024 = 94.606. 42 tests en verde
+  con `pytest -W error`. Las ramas `eneko-b3` y `eneko` ya incluyen B3
+  (merge «Merge B3 - Composición por causas»). **B3 queda cerrado.**
+  - Lección para los siguientes notebooks: si el código o las explicaciones
+    cambian fuera de Jupyter, cerrar la pestaña **sin guardar** y volver a
+    abrirla; si no, Jupyter sobrescribe el fichero con la versión vieja.
 
 ### 11. Pendiente
 
 - Que B1 lea el CSV exportado (`data/processed/F01_Ancla.csv`) en vez del Excel.
 - Rutas del notebook: siguen siendo relativas (`../../`) y con
   `sys.path.append`; funcionan si se abre desde su carpeta.
-- B3: Eneko ejecuta el notebook (Run All) tras las correcciones de la auditoría.
 - Cuando F29 entre en el Excel maestro (hoja `F29_Composicion`), comprobar que
   `config/b3_composicion.csv` coincide con ella.
 - Variante B de la composición, para el análisis de sensibilidad.
-- Siguiente bloque: B4 (patrones temporales por causa).
+- Siguiente bloque: B4 (patrones temporales por causa). Antes, Eneko decide:
+  (1) partir «cirugía y procedimientos» en programada (F03, solo laborables)
+  y urgente (F19), con una proporción que será hipótesis; (2) gripe con F19 y
+  no con F13 (F13 solo para validar); (3) trauma mezclando tráfico (F09) y
+  fractura de cadera (F19); (4) reparto de la sangre de una operación en los
+  días 0, +1 y +2, y uso de `laborable_con_locales` para lo programado.
+- Reunión del 17-dic: preguntar si basta el nivel provincia o quieren nivel
+  hospital (feedback de los expertos, apartado 1.3 de la metodología).

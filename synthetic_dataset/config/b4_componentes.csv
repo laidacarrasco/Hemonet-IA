@@ -1,5 +1,5 @@
 causa,componente,fraccion,perfil_mes,perfil_semana,regla_festivo,factor_festivo,usa_festivo_local,desfase,fuente,tipo
-cirugia_procedimientos,programada,0.599,cirugia_programada,laborables,cero,1,si,0.6;0.3;0.1,"F03 (urgentes / con ingreso, CyL 2019) x riesgo F18 1,86",hipotesis
+cirugia_procedimientos,programada,0.599,cirugia_programada,laborables,cero,1,si,0.6;0.3;0.1,"F03 CyL 2019 (urgentes / con ingreso: aproximación que puede sobreestimar algo porque las urgentes incluyen ambulatorias) x riesgo relativo F18 1,86 (NACIONAL: estudio DELPO 43 hospitales); supone igual nº de unidades por transfundido urgente y programado",hipotesis
 cirugia_procedimientos,urgente,0.401,urgencias,urgencias,factor,0.9376,no,,F03 + F18 (ver programada),hipotesis
 neoplasias,hospital_dia,1,plano,laborables,cero,1,si,,Hipótesis: transfusión en hospital de día (F22 sin patrón semanal publicado),hipotesis
 sangre_no_neoplasica,hospital_dia,1,plano,laborables,cero,1,si,,Hipótesis: transfusión en hospital de día (F21 sin patrón semanal publicado),hipotesis

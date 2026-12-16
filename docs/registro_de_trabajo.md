@@ -270,7 +270,7 @@ entre 10 causas. Resultado: 8 años x 9 provincias x 10 causas = 720 filas.
     cambian fuera de Jupyter, cerrar la pestaña **sin guardar** y volver a
     abrirla; si no, Jupyter sobrescribe el fichero con la versión vieja.
 
-### 11. B4: patrones temporales por causa (en curso)
+### 11. B4: patrones temporales por causa
 
 Qué hace: para cada año, provincia y causa da un **peso por día**. Los pesos de
 un año suman 1, así que B4 no cambia el total de B3: solo dice qué parte cae
@@ -326,7 +326,41 @@ cada día. B5 multiplicará las unidades de B3 por estos pesos.
   aproximación e hipótesis, por qué F03 se reparte dentro del mes, y cómo leer
   los ritmos semanal y mensual de Valladolid 2024). Resultados: configuración
   True, patrones True con (262980, 5).
-- **Pendiente:** revisión por otra IA y cierre.
+- **Auditoría de otra IA (PASS con advertencias, 0 altas, 5 medias, 3 bajas),
+  corregido:**
+  - M1: el 26,5 % (urgentes / con ingreso, F03 2019) es una aproximación que
+    puede sobreestimar (las urgentes incluyen ambulatorias); con la
+    reconstrucción por TSI sería 25,7 % y la fracción final 39,2 %. Se
+    mantiene 40,1 % como base y se documenta.
+  - M2: F18 es **nacional** (estudio DELPO, 43 hospitales, 4 de CyL) y mide
+    probabilidad de transfusión, no unidades: se declara que se supone igual
+    número de unidades por transfundido urgente y programado.
+  - M3: el desfase unía años no consecutivos (31-12-2020 → 1-1-2025). Ahora
+    usa fechas reales; un año que no se genera corta el desfase.
+  - M4: el notebook decía «casi la mitad de la sangre en L-V». Lo correcto:
+    las causas solo laborables son el 50,8 % de la sangre y el modelo pone el
+    85,3 % de la demanda esperada de Valladolid 2024 en L-V (71,4 % si fuera
+    uniforme).
+  - M5: la validación permitía mezclar tipos de índice entre años de un mismo
+    perfil. Ahora se comprueba por perfil completo.
+  - B1: `comprobar_patrones` compara ahora los días y provincias de cada causa
+    con el calendario de B2 (antes solo contaba filas).
+  - B2: tests nuevos del desfase (sábado 0,3 y domingo 0,1 de un viernes; nada
+    pasa entre 2020 y 2025) y de un día fuera del calendario.
+  - B3: explicación de festivos precisada (tráfico: solo festivos nacionales y
+    autonómicos de L-V; en fin de semana se queda el índice del día) y de la
+    gripe (riesgo de contar dos veces parte del invierno, no certeza).
+  - Añadido **escenario B** (`generar_patrones(escenario="B")`): neoplasias y
+    sangre por igual todos los días. A y B se contrastarán en B8 con el patrón
+    semanal de F29 (solo validación; si se calibrara con F29, ya no valdría
+    para validar).
+  - Documentados el supuesto de independencia mes x semana y los efectos de
+    borde (2017 y 2026).
+  - 48 tests en verde (6 de B4).
+- **Fuente para el futuro:** F18-C (registro de fractura de cadera de CyL, 13
+  hospitales): el 55,5 % de los pacientes se transfunde. Puede servir para dar
+  una fracción con fuente a la cadera dentro del trauma.
+- **B4 queda cerrado** (con las hipótesis declaradas).
 
 ### 12. Pendiente
 
@@ -336,6 +370,7 @@ cada día. B5 multiplicará las unidades de B3 por estos pesos.
 - Cuando F29 entre en el Excel maestro (hoja `F29_Composicion`), comprobar que
   `config/b3_composicion.csv` coincide con ella.
 - Variante B de la composición, para el análisis de sensibilidad.
-- B4: revisión por otra IA y cierre.
+- B5: demanda esperada (unidades de B3 x pesos de B4).
+- B8: contrastar los escenarios A y B de B4 con el patrón semanal de F29.
 - Reunión del 17-dic: preguntar si basta el nivel provincia o quieren nivel
   hospital (feedback de los expertos, apartado 1.3 de la metodología).

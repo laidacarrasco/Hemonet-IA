@@ -25,7 +25,12 @@ y en docs/registro_de_trabajo.md. Lo más importante:
 - Los índices de F03, F19, F09, F27 y cadera son datos de Castilla y León.
 - Aplicar el ritmo de las urgencias a causas médicas es una aproximación.
 - Las fracciones (cirugía urgente 0,401, tráfico 0,033), el «solo laborables»
-  de neoplasias y sangre, y el desfase 0,6 / 0,3 / 0,1 son hipótesis.
+  de neoplasias y sangre (escenario A; el B los reparte por igual) y el
+  desfase 0,6 / 0,3 / 0,1 son hipótesis.
+- Multiplicar índice de mes por índice de semana supone que los dos efectos
+  son independientes (separables).
+- Bordes: a principios de 2018 falta el desfase de 2017 y a finales de 2025 se
+  pierde lo que iría a 2026; se vuelve a normalizar para conservar el total.
 """
 
 from pathlib import Path
@@ -85,8 +90,10 @@ def comprobar_configuracion(indices_mes, indices_semana, componentes):
     for (perfil, anio), grupo in clave_mes.groupby(["perfil", "anio"]):
         if sorted(grupo["mes"]) != list(range(1, 13)):
             raise ValueError(f"El perfil mensual {perfil} ({anio}) no tiene los 12 meses una vez.")
-        if grupo["tipo_indice"].nunique() != 1:
-            raise ValueError(f"El perfil mensual {perfil} mezcla tipos de índice.")
+    # El tipo se mira en TODO el perfil (todos sus años): el cálculo usa uno solo.
+    tipos = indices_mes.groupby("perfil")["tipo_indice"].nunique()
+    if (tipos != 1).any():
+        raise ValueError("Un perfil mensual no puede mezclar tipos de índice.")
     perfiles_sin_anio = set(indices_mes.loc[indices_mes["anio"].isna(), "perfil"])
     if set(indices_mes["perfil"]) - perfiles_sin_anio:
         raise ValueError("Cada perfil mensual necesita una versión para todos los años (anio vacío).")
@@ -174,16 +181,23 @@ def aplicar_desfase(pesos, calendario, desfase):
 
     Ejemplo: con [0,6, 0,3, 0,1], de la sangre de una operación del jueves el
     60 % se usa el jueves, el 30 % el viernes y el 10 % el sábado.
-    Se hace por provincia y en orden de fecha (pasando de un año al siguiente).
+    Se hace por provincia sobre las fechas reales: el 31 de diciembre pasa al
+    1 de enero solo si ese año siguiente también está en el calendario. Si se
+    piden años sueltos (por ejemplo 2020 y 2025), no se pasa nada entre ellos.
     """
     if len(desfase) == 1:
         return pesos
     resultado = pd.Series(0.0, index=pesos.index)
     for _, filas in calendario.groupby("provincia").groups.items():
-        orden = calendario.loc[filas].sort_values("fecha").index
-        valores = pesos.loc[orden].to_numpy()
-        movidos = np.convolve(valores, desfase)[: len(valores)]
-        resultado.loc[orden] = movidos
+        fechas = calendario.loc[filas, "fecha"]
+        # Serie con TODOS los días entre la primera y la última fecha; los días
+        # que no están en el calendario valen 0 y cortan el desfase.
+        todos_los_dias = pd.date_range(fechas.min(), fechas.max(), freq="D")
+        serie = pd.Series(pesos.loc[filas].to_numpy(), index=fechas.to_numpy())
+        serie = serie.reindex(todos_los_dias, fill_value=0.0)
+        movidos = np.convolve(serie.to_numpy(), desfase)[: len(serie)]
+        movidos = pd.Series(movidos, index=todos_los_dias)
+        resultado.loc[filas] = movidos.loc[fechas.to_numpy()].to_numpy()
     return resultado
 
 
@@ -218,6 +232,25 @@ def pesos_de_componente(calendario, indices_mes, indices_semana, componente):
     if len(desfase) > 1:
         pesos = normalizar_por_anio(aplicar_desfase(pesos, calendario, desfase), calendario)
     return pesos
+
+
+def aplicar_escenario(componentes, escenario="A"):
+    """Elige el escenario de sensibilidad para neoplasias y sangre no neoplásica.
+
+    - A (base): solo laborables (hipótesis de hospital de día).
+    - B: todos los días por igual (no hay datos del patrón semanal).
+    Ninguno de los dos añade números nuevos. En B8 se contrastarán con el
+    patrón semanal del total de F29.
+    """
+    if escenario not in {"A", "B"}:
+        raise ValueError("El escenario debe ser «A» o «B».")
+    componentes = componentes.copy()
+    if escenario == "B":
+        dia = componentes["componente"] == "hospital_dia"
+        componentes.loc[dia, "perfil_semana"] = "plano"
+        componentes.loc[dia, "regla_festivo"] = "ninguna"
+        componentes.loc[dia, "usa_festivo_local"] = "no"
+    return componentes
 
 
 def calcular_patrones(calendario, indices_mes, indices_semana, componentes):
@@ -256,8 +289,11 @@ def comprobar_patrones(patrones, calendario):
         raise ValueError("Los patrones no tienen exactamente las 10 causas de B3.")
     if patrones.duplicated(subset=["fecha", "provincia", "causa"]).any():
         raise ValueError("Hay filas repetidas de fecha, provincia y causa.")
-    if len(patrones) != len(calendario) * len(CAUSAS):
-        raise ValueError("Faltan o sobran días: no hay una fila por día, provincia y causa.")
+    # Cada causa debe tener exactamente los mismos días y provincias que B2.
+    esperado = set(zip(calendario["fecha"], calendario["provincia"]))
+    for causa, grupo in patrones.groupby("causa"):
+        if set(zip(grupo["fecha"], grupo["provincia"])) != esperado:
+            raise ValueError(f"Los días de {causa} no coinciden con el calendario de B2.")
     if patrones["peso"].isna().any() or (patrones["peso"] < 0).any():
         raise ValueError("Hay pesos vacíos o negativos.")
     sumas = patrones.groupby(["anio", "provincia", "causa"])["peso"].sum()
@@ -266,11 +302,12 @@ def comprobar_patrones(patrones, calendario):
     return True
 
 
-def generar_patrones(anios=ANIOS_F01):
+def generar_patrones(anios=ANIOS_F01, escenario="A"):
     """Hace todo el bloque B4: calendario de B2, configuración, pesos y comprobación."""
     calendario = generar_calendario(anios=anios)
     indices_mes, indices_semana, componentes = leer_configuracion()
     comprobar_configuracion(indices_mes, indices_semana, componentes)
+    componentes = aplicar_escenario(componentes, escenario)
     patrones = calcular_patrones(calendario, indices_mes, indices_semana, componentes)
     comprobar_patrones(patrones, calendario)
     return patrones

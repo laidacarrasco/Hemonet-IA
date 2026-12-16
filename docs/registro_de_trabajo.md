@@ -270,7 +270,60 @@ entre 10 causas. Resultado: 8 años x 9 provincias x 10 causas = 720 filas.
     cambian fuera de Jupyter, cerrar la pestaña **sin guardar** y volver a
     abrirla; si no, Jupyter sobrescribe el fichero con la versión vieja.
 
-### 11. Pendiente
+### 11. B4: patrones temporales por causa (en curso)
+
+Qué hace: para cada año, provincia y causa da un **peso por día**. Los pesos de
+un año suman 1, así que B4 no cambia el total de B3: solo dice qué parte cae
+cada día. B5 multiplicará las unidades de B3 por estos pesos.
+
+- **Cálculo:** peso = índice del mes x índice del día de la semana (con la
+  regla de festivos), dividido por la suma del año. Cada causa puede tener
+  varios componentes con su ritmo; el peso de la causa es su media ponderada.
+- **Decisiones de Eneko (16-dic, las 4 recomendadas):**
+  1. Cirugía y procedimientos = programada (59,9 %) + urgente (40,1 %).
+     Fracción urgente: urgentes / (urgentes + programadas con ingreso) de F03
+     en CyL 2019 (26,5 %), ponderada por el riesgo de transfusión urgente /
+     programada de F18 (1,86). Año 2019 para cuadrar con F29. Otros años
+     darían 37-46 %: queda para el análisis de sensibilidad. Hipótesis:
+     los «otros procedimientos» se reparten igual que la cirugía.
+  2. Gripe: las causas médicas siguen a F19 (urgencias); F13 solo para validar.
+  3. Trauma = tráfico (3,3 %: escenario base de F28 2024, 324 uds / 9.801) +
+     resto (96,7 %). Para el resto no hay fracción de cadera con fuente, así
+     que se usa la hipótesis de que sigue el ritmo mensual de la fractura de
+     cadera (F19) y el semanal de urgencias. Fuente candidata para precisarlo:
+     un TFG de la UVa sobre transfusión en fractura de cadera.
+  4. Cirugía programada: solo `laborable_con_locales` y desfase entre
+     operación y transfusión 0,6 / 0,3 / 0,1 (días 0, +1, +2), hipótesis.
+- **Perfiles y fuentes** (en `synthetic_dataset/config/`):
+  - `b4_indices_mes.csv`: cirugía programada (F03_Mes_cirugia: propio en
+    2019-2023, típico en 2018, 2024 y 2025), urgencias (F19 2022-2025),
+    tráfico (F09), partos (F27), cadera (F19 2020-2025) y plano.
+  - `b4_indices_semana.csv`: urgencias (F19), tráfico (F09), laborables
+    (L-V) y plano.
+  - `b4_componentes.csv`: causa, componente, fracción, perfiles, regla de
+    festivo, festivos locales, desfase, fuente y tipo.
+- **Para no contar dos veces los laborables:** el índice de F03 es el total
+  del mes (ya incluye vacaciones y festivos), así que primero se da a cada mes
+  su parte y luego se reparte entre sus laborables. Los demás índices son «por
+  día medio» y se multiplican directamente.
+- **Festivos:** urgencias, festivo L-V = x 0,9376 (F19, solo autonómicos, como
+  se midió); tráfico, festivo = domingo (S-F11b); programada y hospital de día,
+  festivo = 0 (con locales); obstetricia, sin efecto.
+- **Hipótesis más fuerte:** neoplasias y sangre no neoplásica solo en
+  laborables (hospital de día). Con la cirugía programada, cerca de la mitad
+  de la sangre se concentra en L-V. Hay que contrastarlo en B8 con el patrón
+  semanal del total de F29 (solo validación, nunca para ajustar).
+- **Código:** `synthetic_dataset/src/b4_patrones.py` (`leer_configuracion`,
+  `comprobar_configuracion`, `pesos_de_componente`, `calcular_patrones`,
+  `comprobar_patrones`, `generar_patrones`). Salida:
+  `data/processed/b4_patrones_diarios.csv` (262.980 filas = 2.922 días x 9
+  provincias x 10 causas; no se sube, se regenera).
+- **Tests:** `tests/test_b4_patrones.py`, 3 tests (fracciones que no suman 1,
+  la cirugía programada conserva el reparto mensual de F03 y no opera en fin
+  de semana ni festivo, y datos reales). En total, 45 tests.
+- **Pendiente:** notebook de B4 (lo escribe Eneko), revisión por otra IA.
+
+### 12. Pendiente
 
 - Que B1 lea el CSV exportado (`data/processed/F01_Ancla.csv`) en vez del Excel.
 - Rutas del notebook: siguen siendo relativas (`../../`) y con
@@ -278,11 +331,6 @@ entre 10 causas. Resultado: 8 años x 9 provincias x 10 causas = 720 filas.
 - Cuando F29 entre en el Excel maestro (hoja `F29_Composicion`), comprobar que
   `config/b3_composicion.csv` coincide con ella.
 - Variante B de la composición, para el análisis de sensibilidad.
-- Siguiente bloque: B4 (patrones temporales por causa). Antes, Eneko decide:
-  (1) partir «cirugía y procedimientos» en programada (F03, solo laborables)
-  y urgente (F19), con una proporción que será hipótesis; (2) gripe con F19 y
-  no con F13 (F13 solo para validar); (3) trauma mezclando tráfico (F09) y
-  fractura de cadera (F19); (4) reparto de la sangre de una operación en los
-  días 0, +1 y +2, y uso de `laborable_con_locales` para lo programado.
+- B4: notebook (Eneko), revisión por otra IA y cierre.
 - Reunión del 17-dic: preguntar si basta el nivel provincia o quieren nivel
   hospital (feedback de los expertos, apartado 1.3 de la metodología).

@@ -1,0 +1,13 @@
+causa,componente,fraccion,perfil_mes,perfil_semana,regla_festivo,factor_festivo,usa_festivo_local,desfase,fuente,tipo
+cirugia_procedimientos,programada,0.599,cirugia_programada,laborables,cero,1,si,0.6;0.3;0.1,"F03 (urgentes / con ingreso, CyL 2019) x riesgo F18 1,86",hipotesis
+cirugia_procedimientos,urgente,0.401,urgencias,urgencias,factor,0.9376,no,,F03 + F18 (ver programada),hipotesis
+neoplasias,hospital_dia,1,plano,laborables,cero,1,si,,Hipótesis: transfusión en hospital de día (F22 sin patrón semanal publicado),hipotesis
+sangre_no_neoplasica,hospital_dia,1,plano,laborables,cero,1,si,,Hipótesis: transfusión en hospital de día (F21 sin patrón semanal publicado),hipotesis
+digestivo,urgencias,1,urgencias,urgencias,factor,0.9376,no,,F19 urgencias (aproximación indirecta),aproximacion
+circulatorio,urgencias,1,urgencias,urgencias,factor,0.9376,no,,F19 urgencias (aproximación indirecta),aproximacion
+infecciosa_respiratoria,urgencias,1,urgencias,urgencias,factor,0.9376,no,,F19 urgencias; F13 gripe solo para validar,aproximacion
+renal_genitourinaria,urgencias,1,urgencias,urgencias,factor,0.9376,no,,F19 urgencias (aproximación indirecta),aproximacion
+trauma,trafico,0.033,trafico,trafico,domingo,1,no,,F28 escenario base 2024 (324 uds) / trauma CyL 2024 (9.801 uds); festivo = domingo (S-F11b),estimado
+trauma,resto,0.967,cadera,urgencias,factor,0.9376,no,,Hipótesis: el resto del trauma sigue el ritmo mensual de la fractura de cadera (F19),hipotesis
+obstetricia,partos,1,partos,plano,ninguna,1,no,,F27 partos por mes; sin patrón semanal (hipótesis),dato_mes
+residual,urgencias,1,urgencias,urgencias,factor,0.9376,no,,F19 urgencias (aproximación indirecta),aproximacion

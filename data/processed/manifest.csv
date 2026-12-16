@@ -1,0 +1,5 @@
+fecha,excel_origen,sha256_excel,hoja,csv_generado,filas
+2026-12-15T19:07:08,HemoNet_comprobacion_fuentes.xlsx,1e491bf331a5eedddd5e63a9c603568ed06a76e51806c1ac55afd7f1413f9b5f,F01_Ancla,F01_Ancla.csv,220
+2026-12-15T19:11:50,HemoNet_comprobacion_fuentes.xlsx,1e491bf331a5eedddd5e63a9c603568ed06a76e51806c1ac55afd7f1413f9b5f,F01_Ancla,F01_Ancla.csv,220
+2026-12-15T19:11:50,HemoNet_comprobacion_fuentes.xlsx,1e491bf331a5eedddd5e63a9c603568ed06a76e51806c1ac55afd7f1413f9b5f,F11_Datos,F11_Datos.csv,240
+2026-12-15T19:11:50,HemoNet_comprobacion_fuentes.xlsx,1e491bf331a5eedddd5e63a9c603568ed06a76e51806c1ac55afd7f1413f9b5f,F03_CyL_anual,F03_CyL_anual.csv,7

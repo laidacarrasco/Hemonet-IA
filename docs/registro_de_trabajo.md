@@ -321,7 +321,12 @@ cada día. B5 multiplicará las unidades de B3 por estos pesos.
 - **Tests:** `tests/test_b4_patrones.py`, 3 tests (fracciones que no suman 1,
   la cirugía programada conserva el reparto mensual de F03 y no opera en fin
   de semana ni festivo, y datos reales). En total, 45 tests.
-- **Pendiente:** notebook de B4 (lo escribe Eneko), revisión por otra IA.
+- **Notebook:** `synthetic_dataset/notebooks/b4_patrones.ipynb`. Eneko escribió
+  las 5 celdas de código; se añadieron las explicaciones (qué es dato,
+  aproximación e hipótesis, por qué F03 se reparte dentro del mes, y cómo leer
+  los ritmos semanal y mensual de Valladolid 2024). Resultados: configuración
+  True, patrones True con (262980, 5).
+- **Pendiente:** revisión por otra IA y cierre.
 
 ### 12. Pendiente
 
@@ -331,6 +336,6 @@ cada día. B5 multiplicará las unidades de B3 por estos pesos.
 - Cuando F29 entre en el Excel maestro (hoja `F29_Composicion`), comprobar que
   `config/b3_composicion.csv` coincide con ella.
 - Variante B de la composición, para el análisis de sensibilidad.
-- B4: notebook (Eneko), revisión por otra IA y cierre.
+- B4: revisión por otra IA y cierre.
 - Reunión del 17-dic: preguntar si basta el nivel provincia o quieren nivel
   hospital (feedback de los expertos, apartado 1.3 de la metodología).

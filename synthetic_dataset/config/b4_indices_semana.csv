@@ -1,0 +1,29 @@
+perfil,dia_semana,indice,fuente
+urgencias,0,1.0849,"F19_Indice_semana, total 2022-2025"
+urgencias,1,1.04455,"F19_Indice_semana, total 2022-2025"
+urgencias,2,1.008225,"F19_Indice_semana, total 2022-2025"
+urgencias,3,0.997575,"F19_Indice_semana, total 2022-2025"
+urgencias,4,1.0055,"F19_Indice_semana, total 2022-2025"
+urgencias,5,0.922625,"F19_Indice_semana, total 2022-2025"
+urgencias,6,0.940225,"F19_Indice_semana, total 2022-2025"
+trafico,0,0.924278,"F09_Indice_semana, hospitalizados 24 h 2018-2025"
+trafico,1,0.847511,"F09_Indice_semana, hospitalizados 24 h 2018-2025"
+trafico,2,0.852117,"F09_Indice_semana, hospitalizados 24 h 2018-2025"
+trafico,3,0.897253,"F09_Indice_semana, hospitalizados 24 h 2018-2025"
+trafico,4,1.075781,"F09_Indice_semana, hospitalizados 24 h 2018-2025"
+trafico,5,1.192747,"F09_Indice_semana, hospitalizados 24 h 2018-2025"
+trafico,6,1.211215,"F09_Indice_semana, hospitalizados 24 h 2018-2025"
+laborables,0,1,Solo lunes a viernes (F03_Regla_diaria; hipótesis para hospital de día)
+laborables,1,1,Solo lunes a viernes (F03_Regla_diaria; hipótesis para hospital de día)
+laborables,2,1,Solo lunes a viernes (F03_Regla_diaria; hipótesis para hospital de día)
+laborables,3,1,Solo lunes a viernes (F03_Regla_diaria; hipótesis para hospital de día)
+laborables,4,1,Solo lunes a viernes (F03_Regla_diaria; hipótesis para hospital de día)
+laborables,5,0,Solo lunes a viernes (F03_Regla_diaria; hipótesis para hospital de día)
+laborables,6,0,Solo lunes a viernes (F03_Regla_diaria; hipótesis para hospital de día)
+plano,0,1,Sin patrón semanal (hipótesis)
+plano,1,1,Sin patrón semanal (hipótesis)
+plano,2,1,Sin patrón semanal (hipótesis)
+plano,3,1,Sin patrón semanal (hipótesis)
+plano,4,1,Sin patrón semanal (hipótesis)
+plano,5,1,Sin patrón semanal (hipótesis)
+plano,6,1,Sin patrón semanal (hipótesis)
